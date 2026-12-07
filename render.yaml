@@ -1,0 +1,14 @@
+# Render blueprint: `New > Blueprint` on this repo, or paste the same values in
+# the dashboard (New > Web Service, Runtime: Docker, Plan: Free).
+services:
+  - type: web
+    name: ambulance-mas
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: 10000

@@ -1,0 +1,16 @@
+scenario,seed,aco_total_min,dijkstra_total_min,time_saved_pct,aco_reroutes,aco_hospital,dijkstra_hospital,dijkstra_arrived,dijkstra_stuck,dijkstra_valid,aco_valid,aco_steps,status
+road_closure,42,14.46,,,1,H3,H3,False,True,False,True,6,arrived
+road_closure,43,13.9,,,1,H3,H3,False,True,False,True,6,arrived
+road_closure,44,9.73,,,1,H3,H3,False,True,False,True,4,arrived
+road_closure,45,10.7,,,1,H3,H3,False,True,False,True,4,arrived
+road_closure,46,10.64,,,1,H3,H3,False,True,False,True,4,arrived
+hospital_full,42,12.07,7.82,-54.3,1,H4,H2,True,False,False,True,5,arrived
+hospital_full,43,14.13,8.18,-72.7,1,H4,H2,True,False,False,True,5,arrived
+hospital_full,44,11.49,6.55,-75.4,1,H4,H2,True,False,False,True,5,arrived
+hospital_full,45,12.32,6.58,-87.2,1,H4,H2,True,False,False,True,5,arrived
+hospital_full,46,12.66,7.54,-67.9,1,H4,H2,True,False,False,True,5,arrived
+rush_hour,42,7.82,14.58,46.3,1,H2,H2,True,False,True,True,3,arrived
+rush_hour,43,8.18,13.25,38.3,1,H2,H2,True,False,True,True,3,arrived
+rush_hour,44,6.85,6.85,0.0,0,H2,H2,True,False,True,True,3,arrived
+rush_hour,45,7.8,13.52,42.3,1,H2,H2,True,False,True,True,3,arrived
+rush_hour,46,7.94,14.29,44.4,1,H2,H2,True,False,True,True,3,arrived

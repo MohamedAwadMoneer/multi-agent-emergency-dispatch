@@ -1,0 +1,83 @@
+[
+  {
+    "section": 1,
+    "title": "الخريطة واللوحة",
+    "video_s": 24.0,
+    "audio_s": 32.88,
+    "speed": 1.0,
+    "freeze_pad_s": 8.88,
+    "out_s": 32.88
+  },
+  {
+    "section": 2,
+    "title": "إدخال الحالة",
+    "video_s": 30.4,
+    "audio_s": 26.92,
+    "speed": 1.13,
+    "freeze_pad_s": 0.0,
+    "out_s": 26.92
+  },
+  {
+    "section": 3,
+    "title": "وكيل التصنيف",
+    "video_s": 47.6,
+    "audio_s": 40.04,
+    "speed": 1.19,
+    "freeze_pad_s": 0.0,
+    "out_s": 40.04
+  },
+  {
+    "section": 4,
+    "title": "تصعيد السن",
+    "video_s": 23.2,
+    "audio_s": 27.56,
+    "speed": 1.0,
+    "freeze_pad_s": 4.36,
+    "out_s": 27.56
+  },
+  {
+    "section": 5,
+    "title": "الإرسال و Contract Net",
+    "video_s": 50.4,
+    "audio_s": 38.12,
+    "speed": 1.32,
+    "freeze_pad_s": 0.0,
+    "out_s": 38.12
+  },
+  {
+    "section": 6,
+    "title": "ACO والعوائق",
+    "video_s": 63.2,
+    "audio_s": 34.04,
+    "speed": 1.86,
+    "freeze_pad_s": 0.0,
+    "out_s": 34.04
+  },
+  {
+    "section": 7,
+    "title": "سجل FIPA",
+    "video_s": 35.6,
+    "audio_s": 32.36,
+    "speed": 1.1,
+    "freeze_pad_s": 0.0,
+    "out_s": 32.36
+  },
+  {
+    "section": 8,
+    "title": "الأرقام",
+    "video_s": 37.2,
+    "audio_s": 41.68,
+    "speed": 1.0,
+    "freeze_pad_s": 4.48,
+    "out_s": 41.68
+  },
+  {
+    "section": 9,
+    "title": "الخاتمة",
+    "video_s": 19.2,
+    "audio_s": 12.8,
+    "speed": 1.5,
+    "freeze_pad_s": 0.0,
+    "out_s": 12.8
+  }
+]

@@ -1,0 +1,386 @@
+{
+ "total_seconds": 1419.52,
+ "fps": 25,
+ "gap_seconds": 0.5,
+ "sections": [
+  {
+   "chapter": "ملف 1 — الفصل ١ · المشكلة",
+   "start": 0.0,
+   "end": 184.88,
+   "slides": [
+    {
+     "index": 1,
+     "start": 0.0,
+     "duration": 27.6,
+     "clip_seconds": 27.08,
+     "gap": 0.52
+    },
+    {
+     "index": 2,
+     "start": 27.6,
+     "duration": 41.68,
+     "clip_seconds": 41.16,
+     "gap": 0.52
+    },
+    {
+     "index": 3,
+     "start": 69.28,
+     "duration": 33.92,
+     "clip_seconds": 33.4,
+     "gap": 0.52
+    },
+    {
+     "index": 4,
+     "start": 103.2,
+     "duration": 38.4,
+     "clip_seconds": 37.92,
+     "gap": 0.48
+    },
+    {
+     "index": 5,
+     "start": 141.6,
+     "duration": 43.28,
+     "clip_seconds": 42.76,
+     "gap": 0.52
+    }
+   ],
+   "duration": 184.88
+  },
+  {
+   "chapter": "ملف 2 — الفصل ٢ · المعمارية",
+   "start": 184.88,
+   "end": 394.76,
+   "slides": [
+    {
+     "index": 6,
+     "start": 184.88,
+     "duration": 15.6,
+     "clip_seconds": 15.12,
+     "gap": 0.48
+    },
+    {
+     "index": 7,
+     "start": 200.48,
+     "duration": 41.92,
+     "clip_seconds": 41.44,
+     "gap": 0.48
+    },
+    {
+     "index": 8,
+     "start": 242.4,
+     "duration": 43.12,
+     "clip_seconds": 42.6,
+     "gap": 0.52
+    },
+    {
+     "index": 9,
+     "start": 285.52,
+     "duration": 33.72,
+     "clip_seconds": 33.2,
+     "gap": 0.52
+    },
+    {
+     "index": 10,
+     "start": 319.24,
+     "duration": 33.84,
+     "clip_seconds": 33.36,
+     "gap": 0.48
+    },
+    {
+     "index": 11,
+     "start": 353.08,
+     "duration": 41.68,
+     "clip_seconds": 41.16,
+     "gap": 0.52
+    }
+   ],
+   "duration": 209.88
+  },
+  {
+   "chapter": "ملف 3 — الفصل ٣ · الوكلاء",
+   "start": 394.76,
+   "end": 649.08,
+   "slides": [
+    {
+     "index": 12,
+     "start": 394.76,
+     "duration": 14.0,
+     "clip_seconds": 13.52,
+     "gap": 0.48
+    },
+    {
+     "index": 13,
+     "start": 408.76,
+     "duration": 53.2,
+     "clip_seconds": 52.68,
+     "gap": 0.52
+    },
+    {
+     "index": 14,
+     "start": 461.96,
+     "duration": 40.48,
+     "clip_seconds": 40.0,
+     "gap": 0.48
+    },
+    {
+     "index": 15,
+     "start": 502.44,
+     "duration": 33.04,
+     "clip_seconds": 32.52,
+     "gap": 0.52
+    },
+    {
+     "index": 16,
+     "start": 535.48,
+     "duration": 36.72,
+     "clip_seconds": 36.2,
+     "gap": 0.52
+    },
+    {
+     "index": 17,
+     "start": 572.2,
+     "duration": 43.6,
+     "clip_seconds": 43.08,
+     "gap": 0.52
+    },
+    {
+     "index": 18,
+     "start": 615.8,
+     "duration": 33.28,
+     "clip_seconds": 32.8,
+     "gap": 0.48
+    }
+   ],
+   "duration": 254.32
+  },
+  {
+   "chapter": "ملف 4 — الفصل ٤ · البروتوكولات",
+   "start": 649.08,
+   "end": 775.04,
+   "slides": [
+    {
+     "index": 19,
+     "start": 649.08,
+     "duration": 13.2,
+     "clip_seconds": 12.72,
+     "gap": 0.48
+    },
+    {
+     "index": 20,
+     "start": 662.28,
+     "duration": 30.48,
+     "clip_seconds": 29.96,
+     "gap": 0.52
+    },
+    {
+     "index": 21,
+     "start": 692.76,
+     "duration": 29.12,
+     "clip_seconds": 28.6,
+     "gap": 0.52
+    },
+    {
+     "index": 22,
+     "start": 721.88,
+     "duration": 20.8,
+     "clip_seconds": 20.32,
+     "gap": 0.48
+    },
+    {
+     "index": 23,
+     "start": 742.68,
+     "duration": 32.36,
+     "clip_seconds": 31.88,
+     "gap": 0.48
+    }
+   ],
+   "duration": 125.96
+  },
+  {
+   "chapter": "ملف 5 — الفصل ٥ · التوجيه",
+   "start": 775.04,
+   "end": 1044.2,
+   "slides": [
+    {
+     "index": 24,
+     "start": 775.04,
+     "duration": 19.68,
+     "clip_seconds": 19.16,
+     "gap": 0.52
+    },
+    {
+     "index": 25,
+     "start": 794.72,
+     "duration": 42.64,
+     "clip_seconds": 42.12,
+     "gap": 0.52
+    },
+    {
+     "index": 26,
+     "start": 837.36,
+     "duration": 48.64,
+     "clip_seconds": 48.12,
+     "gap": 0.52
+    },
+    {
+     "index": 27,
+     "start": 886.0,
+     "duration": 31.52,
+     "clip_seconds": 31.04,
+     "gap": 0.48
+    },
+    {
+     "index": 28,
+     "start": 917.52,
+     "duration": 39.6,
+     "clip_seconds": 39.08,
+     "gap": 0.52
+    },
+    {
+     "index": 29,
+     "start": 957.12,
+     "duration": 23.76,
+     "clip_seconds": 23.24,
+     "gap": 0.52
+    },
+    {
+     "index": 30,
+     "start": 980.88,
+     "duration": 33.4,
+     "clip_seconds": 32.88,
+     "gap": 0.52
+    },
+    {
+     "index": 31,
+     "start": 1014.28,
+     "duration": 29.92,
+     "clip_seconds": 29.44,
+     "gap": 0.48
+    }
+   ],
+   "duration": 269.16
+  },
+  {
+   "chapter": "ملف 6 — الفصل ٦ · التقنيات",
+   "start": 1044.2,
+   "end": 1194.32,
+   "slides": [
+    {
+     "index": 32,
+     "start": 1044.2,
+     "duration": 11.6,
+     "clip_seconds": 11.12,
+     "gap": 0.48
+    },
+    {
+     "index": 33,
+     "start": 1055.8,
+     "duration": 33.96,
+     "clip_seconds": 33.48,
+     "gap": 0.48
+    },
+    {
+     "index": 34,
+     "start": 1089.76,
+     "duration": 42.96,
+     "clip_seconds": 42.48,
+     "gap": 0.48
+    },
+    {
+     "index": 35,
+     "start": 1132.72,
+     "duration": 31.6,
+     "clip_seconds": 31.12,
+     "gap": 0.48
+    },
+    {
+     "index": 36,
+     "start": 1164.32,
+     "duration": 30.0,
+     "clip_seconds": 29.48,
+     "gap": 0.52
+    }
+   ],
+   "duration": 150.12
+  },
+  {
+   "chapter": "ملف 7 — الفصل ٧ · النتائج",
+   "start": 1194.32,
+   "end": 1304.64,
+   "slides": [
+    {
+     "index": 37,
+     "start": 1194.32,
+     "duration": 11.12,
+     "clip_seconds": 10.64,
+     "gap": 0.48
+    },
+    {
+     "index": 38,
+     "start": 1205.44,
+     "duration": 37.44,
+     "clip_seconds": 36.92,
+     "gap": 0.52
+    },
+    {
+     "index": 39,
+     "start": 1242.88,
+     "duration": 30.32,
+     "clip_seconds": 29.84,
+     "gap": 0.48
+    },
+    {
+     "index": 40,
+     "start": 1273.2,
+     "duration": 31.44,
+     "clip_seconds": 30.96,
+     "gap": 0.48
+    }
+   ],
+   "duration": 110.32
+  },
+  {
+   "chapter": "ملف 8 — الفصل ٨ · عرض عملي",
+   "start": 1304.64,
+   "end": 1419.52,
+   "slides": [
+    {
+     "index": 41,
+     "start": 1304.64,
+     "duration": 7.36,
+     "clip_seconds": 6.84,
+     "gap": 0.52
+    },
+    {
+     "index": 42,
+     "start": 1312.0,
+     "duration": 27.52,
+     "clip_seconds": 27.0,
+     "gap": 0.52
+    },
+    {
+     "index": 43,
+     "start": 1339.52,
+     "duration": 24.0,
+     "clip_seconds": 23.52,
+     "gap": 0.48
+    },
+    {
+     "index": 44,
+     "start": 1363.52,
+     "duration": 19.52,
+     "clip_seconds": 19.0,
+     "gap": 0.52
+    },
+    {
+     "index": 45,
+     "start": 1383.04,
+     "duration": 36.48,
+     "clip_seconds": 35.96,
+     "gap": 0.52
+    }
+   ],
+   "duration": 114.88
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+@import './fonts.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #f6f4ef;
+  --surface: #ffffff;
+  --hair: #e3ded4;
+  --ink: #1c1b19;
+  --muted: #6b675f;
+  --primary: #0e5a57;
+  --tint: #e8f1ef;
+  --critical: #a62b1f;
+  --high: #b25e09;
+  --medium: #3f6b8a;
+  --ok: #2f6b4f;
+  --road: #d8d3c8;
+  --road-muted: #a8a29a;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* One quiet shadow in the whole app, and it is barely there. */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(28, 27, 25, 0.04);
+}
+
+.label {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.hairline { border-color: var(--hair); }
+
+.num { font-variant-numeric: tabular-nums; }
+
+.field {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 4px;
+  padding: 7px 9px;
+  font-size: 13px;
+  color: var(--ink);
+  font-family: inherit;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(14, 90, 87, 0.10);
+}
+
+.btn {
+  border-radius: 4px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  border: 1px solid var(--hair);
+  background: var(--surface);
+  color: var(--ink);
+}
+.btn:hover { background: #faf8f4; }
+.btn:disabled { opacity: 0.45; }
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.btn-primary:hover { background: #0b4b48; }
+
+.btn-ok {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #ffffff;
+}
+.btn-ok:hover { background: #285a43; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--surface);
+}
+.pill-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
+.pill-ok .pill-dot { background: var(--ok); }
+.pill-run .pill-dot { background: var(--primary); }
+.pill-bad .pill-dot { background: var(--critical); }
+
+.tab {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  background: transparent;
+}
+.tab:hover { color: var(--ink); }
+.tab-active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+table.grid { width: 100%; border-collapse: collapse; }
+table.grid th {
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--hair);
+}
+table.grid td {
+  font-size: 12px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--hair);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+table.grid tr.winner td {
+  background: var(--tint);
+  color: var(--primary);
+}
+table.grid tr.winner td:first-child { border-left: 2px solid var(--primary); }
+
+/* No pulse, no glow: a still ring is enough to find the ambulance. */
+
+/* Map nodes: the whole network is clickable, so the emergency point can be any
+   junction, not only the six named landmarks. */
+.node-pick { cursor: pointer; }
+.node-locked { cursor: not-allowed; }
+.node-pick .node-hit { fill: transparent; }
+.node-pick:hover .node-hit { fill: rgba(14, 90, 87, 0.07); }
+.node-pick:hover .node-dot { fill: #0E5A57; }

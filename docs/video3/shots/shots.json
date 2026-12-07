@@ -1,0 +1,52 @@
+[
+  {
+    "id": "01",
+    "note": "full dashboard",
+    "file": "/downloads/ambulance-mas/docs/video3/shots/01.png"
+  },
+  {
+    "id": "02",
+    "note": "node clicked, location readout in the form",
+    "file": "/downloads/ambulance-mas/docs/video3/shots/02.png"
+  },
+  {
+    "id": "03",
+    "note": "triage result: ICU / CRITICAL with matched keywords",
+    "file": "/downloads/ambulance-mas/docs/video3/shots/03.png"
+  },
+  {
+    "id": "04",
+    "note": "age escalation: minor case at 70 -> HIGH",
+    "file": "/downloads/ambulance-mas/docs/video3/shots/04.png"
+  },
+  {
+    "id": "05",
+    "note": "dispatch: contract net, utility table, planned leg",
+    "file": "/downloads/ambulance-mas/docs/video3/shots/05.png"
+  },
+  {
+    "id": "06",
+    "note": "in transit: current leg solid, planned leg dashed",
+    "file": "/downloads/ambulance-mas/docs/video3/shots/06.png"
+  },
+  {
+    "id": "07",
+    "note": "road closure fired mid-route, replanned dashed leg",
+    "file": "/downloads/ambulance-mas/docs/video3/shots/07.png"
+  },
+  {
+    "id": "08",
+    "note": "FIPA log with ordinals",
+    "file": "/downloads/ambulance-mas/docs/video3/shots/08.png"
+  },
+  {
+    "id": "09",
+    "note": "performance tab against the Dijkstra baseline",
+    "file": "/downloads/ambulance-mas/docs/video3/shots/09.png"
+  },
+  {
+    "id": "10",
+    "note": "final dashboard",
+    "file": "/downloads/ambulance-mas/docs/video3/shots/10.png"
+  }
+]

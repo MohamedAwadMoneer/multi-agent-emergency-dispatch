@@ -1,0 +1,17 @@
+# build intermediates (regenerable from render.js + build_from_audio.py)
+*.mp4
+!ambulance_v2_teaching_narrated.mp4
+*.m4a
+*.wav
+*.log
+audio/
+segs/
+segs_a/
+segs_v/
+segs_v2/
+slides/
+split/
+alist.txt
+list.txt
+vlist.txt
+vlist2.txt

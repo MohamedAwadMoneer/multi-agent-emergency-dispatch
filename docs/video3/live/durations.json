@@ -1,0 +1,82 @@
+{
+ "01_dashboard.mp4": {
+  "file": "01_dashboard.mp4",
+  "duration_s": 31.6,
+  "width": 1920,
+  "height": 1080,
+  "fps": "25/1",
+  "frames": 790
+ },
+ "02_location.mp4": {
+  "file": "02_location.mp4",
+  "duration_s": 29.56,
+  "width": 1920,
+  "height": 1080,
+  "fps": "25/1",
+  "frames": 739
+ },
+ "03_triage.mp4": {
+  "file": "03_triage.mp4",
+  "duration_s": 25.16,
+  "width": 1920,
+  "height": 1080,
+  "fps": "25/1",
+  "frames": 629
+ },
+ "04_age.mp4": {
+  "file": "04_age.mp4",
+  "duration_s": 25.08,
+  "width": 1920,
+  "height": 1080,
+  "fps": "25/1",
+  "frames": 627
+ },
+ "05_dispatch.mp4": {
+  "file": "05_dispatch.mp4",
+  "duration_s": 29.16,
+  "width": 1920,
+  "height": 1080,
+  "fps": "25/1",
+  "frames": 729
+ },
+ "06_on_the_way.mp4": {
+  "file": "06_on_the_way.mp4",
+  "duration_s": 20.48,
+  "width": 1920,
+  "height": 1080,
+  "fps": "25/1",
+  "frames": 512
+ },
+ "07_closure.mp4": {
+  "file": "07_closure.mp4",
+  "duration_s": 28.44,
+  "width": 1920,
+  "height": 1080,
+  "fps": "25/1",
+  "frames": 711
+ },
+ "08_fipa.mp4": {
+  "file": "08_fipa.mp4",
+  "duration_s": 25.48,
+  "width": 1920,
+  "height": 1080,
+  "fps": "25/1",
+  "frames": 637
+ },
+ "09_performance.mp4": {
+  "file": "09_performance.mp4",
+  "duration_s": 28.32,
+  "width": 1920,
+  "height": 1080,
+  "fps": "25/1",
+  "frames": 708
+ },
+ "10_arrival.mp4": {
+  "file": "10_arrival.mp4",
+  "duration_s": 18.32,
+  "width": 1920,
+  "height": 1080,
+  "fps": "25/1",
+  "frames": 458
+ }
+}

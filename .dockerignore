@@ -1,0 +1,20 @@
+# keep the build context to what the image actually needs
+.git
+.gitignore
+**/node_modules
+frontend/dist
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.venv
+docs
+demo
+results
+scripts
+backend/data/osm_cache
+*.zip
+*.mp4
+*.docx
+*.pdf
+Dockerfile
+.dockerignore

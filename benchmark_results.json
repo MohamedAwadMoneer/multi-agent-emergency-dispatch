@@ -1,0 +1,742 @@
+{
+  "seeds": [
+    11,
+    22,
+    33,
+    42,
+    99
+  ],
+  "rows": [
+    {
+      "scenario": "road_closure",
+      "seed": 11,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Trauma",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [],
+      "aco_min": 9.48,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 1,
+      "aco_compute_ms": 54.56,
+      "dijkstra_compute_ms": 0.72,
+      "aco_hospital": "H2",
+      "dijkstra_hospital": "H2"
+    },
+    {
+      "scenario": "road_closure",
+      "seed": 11,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Trauma",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [
+        "traffic_spike"
+      ],
+      "aco_min": 18.01,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 2,
+      "aco_compute_ms": 46.87,
+      "dijkstra_compute_ms": 0.21,
+      "aco_hospital": "H2",
+      "dijkstra_hospital": "H2"
+    },
+    {
+      "scenario": "road_closure",
+      "seed": 22,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Trauma",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [],
+      "aco_min": 9.9,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 1,
+      "aco_compute_ms": 52.41,
+      "dijkstra_compute_ms": 0.2,
+      "aco_hospital": "H2",
+      "dijkstra_hospital": "H2"
+    },
+    {
+      "scenario": "road_closure",
+      "seed": 22,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Trauma",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [
+        "road_closed"
+      ],
+      "aco_min": 10.28,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 2,
+      "aco_compute_ms": 40.42,
+      "dijkstra_compute_ms": 0.2,
+      "aco_hospital": "H2",
+      "dijkstra_hospital": "H2"
+    },
+    {
+      "scenario": "road_closure",
+      "seed": 33,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Trauma",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [],
+      "aco_min": 10.28,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 1,
+      "aco_compute_ms": 42.11,
+      "dijkstra_compute_ms": 0.2,
+      "aco_hospital": "H2",
+      "dijkstra_hospital": "H2"
+    },
+    {
+      "scenario": "road_closure",
+      "seed": 33,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Trauma",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [
+        "road_closed",
+        "road_closed"
+      ],
+      "aco_min": 13.32,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 3,
+      "aco_compute_ms": 57.33,
+      "dijkstra_compute_ms": 0.2,
+      "aco_hospital": "H2",
+      "dijkstra_hospital": "H2"
+    },
+    {
+      "scenario": "road_closure",
+      "seed": 42,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Trauma",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [],
+      "aco_min": 9.26,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 1,
+      "aco_compute_ms": 51.51,
+      "dijkstra_compute_ms": 0.2,
+      "aco_hospital": "H2",
+      "dijkstra_hospital": "H2"
+    },
+    {
+      "scenario": "road_closure",
+      "seed": 42,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Trauma",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [
+        "hospital_full"
+      ],
+      "aco_min": 10.37,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 2,
+      "aco_compute_ms": 50.88,
+      "dijkstra_compute_ms": 0.2,
+      "aco_hospital": "H1",
+      "dijkstra_hospital": "H2"
+    },
+    {
+      "scenario": "road_closure",
+      "seed": 99,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Trauma",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [],
+      "aco_min": 10.28,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 1,
+      "aco_compute_ms": 48.49,
+      "dijkstra_compute_ms": 0.2,
+      "aco_hospital": "H2",
+      "dijkstra_hospital": "H2"
+    },
+    {
+      "scenario": "road_closure",
+      "seed": 99,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Trauma",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [
+        "road_closed"
+      ],
+      "aco_min": 10.4,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 2,
+      "aco_compute_ms": 53.9,
+      "dijkstra_compute_ms": 0.21,
+      "aco_hospital": "H2",
+      "dijkstra_hospital": "H2"
+    },
+    {
+      "scenario": "hospital_full",
+      "seed": 11,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Cardio",
+        "priority": "HIGH"
+      },
+      "obstacles_fired": [],
+      "aco_min": 10.2,
+      "dijkstra_min": 12.4,
+      "time_saved_pct": 17.7,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 1,
+      "aco_compute_ms": 81.62,
+      "dijkstra_compute_ms": 0.37,
+      "aco_hospital": "H4",
+      "dijkstra_hospital": "H3"
+    },
+    {
+      "scenario": "hospital_full",
+      "seed": 11,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Cardio",
+        "priority": "HIGH"
+      },
+      "obstacles_fired": [
+        "road_closed"
+      ],
+      "aco_min": 18.08,
+      "dijkstra_min": 12.4,
+      "time_saved_pct": -45.8,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 2,
+      "aco_compute_ms": 100.46,
+      "dijkstra_compute_ms": 0.36,
+      "aco_hospital": "H4",
+      "dijkstra_hospital": "H3"
+    },
+    {
+      "scenario": "hospital_full",
+      "seed": 22,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Cardio",
+        "priority": "HIGH"
+      },
+      "obstacles_fired": [],
+      "aco_min": 10.31,
+      "dijkstra_min": 12.4,
+      "time_saved_pct": 16.9,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 1,
+      "aco_compute_ms": 79.39,
+      "dijkstra_compute_ms": 0.35,
+      "aco_hospital": "H4",
+      "dijkstra_hospital": "H3"
+    },
+    {
+      "scenario": "hospital_full",
+      "seed": 22,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Cardio",
+        "priority": "HIGH"
+      },
+      "obstacles_fired": [
+        "road_closed"
+      ],
+      "aco_min": 21.73,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 2,
+      "aco_compute_ms": 70.57,
+      "dijkstra_compute_ms": 0.36,
+      "aco_hospital": "H4",
+      "dijkstra_hospital": "H3"
+    },
+    {
+      "scenario": "hospital_full",
+      "seed": 33,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Cardio",
+        "priority": "HIGH"
+      },
+      "obstacles_fired": [],
+      "aco_min": 7.9,
+      "dijkstra_min": 12.4,
+      "time_saved_pct": 36.3,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 1,
+      "aco_compute_ms": 67.8,
+      "dijkstra_compute_ms": 0.36,
+      "aco_hospital": "H4",
+      "dijkstra_hospital": "H3"
+    },
+    {
+      "scenario": "hospital_full",
+      "seed": 33,
+      "random_obstacles": true,
+      "status": "stuck",
+      "triage": {
+        "specialty": "Cardio",
+        "priority": "HIGH"
+      },
+      "obstacles_fired": [
+        "road_closed"
+      ],
+      "aco_min": null,
+      "dijkstra_min": null,
+      "time_saved_pct": null,
+      "aco_valid": false,
+      "dijkstra_valid": false,
+      "aco_reroutes": 2,
+      "aco_compute_ms": 70.85,
+      "dijkstra_compute_ms": 0.39,
+      "aco_hospital": "H4",
+      "dijkstra_hospital": "H3"
+    },
+    {
+      "scenario": "hospital_full",
+      "seed": 42,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Cardio",
+        "priority": "HIGH"
+      },
+      "obstacles_fired": [],
+      "aco_min": 10.2,
+      "dijkstra_min": 12.4,
+      "time_saved_pct": 17.7,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 1,
+      "aco_compute_ms": 73.49,
+      "dijkstra_compute_ms": 0.36,
+      "aco_hospital": "H4",
+      "dijkstra_hospital": "H3"
+    },
+    {
+      "scenario": "hospital_full",
+      "seed": 42,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Cardio",
+        "priority": "HIGH"
+      },
+      "obstacles_fired": [
+        "hospital_full"
+      ],
+      "aco_min": 8.05,
+      "dijkstra_min": 12.4,
+      "time_saved_pct": 35.1,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 2,
+      "aco_compute_ms": 38.19,
+      "dijkstra_compute_ms": 0.36,
+      "aco_hospital": "H2",
+      "dijkstra_hospital": "H3"
+    },
+    {
+      "scenario": "hospital_full",
+      "seed": 99,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Cardio",
+        "priority": "HIGH"
+      },
+      "obstacles_fired": [],
+      "aco_min": 8.55,
+      "dijkstra_min": 12.4,
+      "time_saved_pct": 31.0,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 1,
+      "aco_compute_ms": 68.97,
+      "dijkstra_compute_ms": 0.36,
+      "aco_hospital": "H4",
+      "dijkstra_hospital": "H3"
+    },
+    {
+      "scenario": "hospital_full",
+      "seed": 99,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "Cardio",
+        "priority": "HIGH"
+      },
+      "obstacles_fired": [],
+      "aco_min": 8.55,
+      "dijkstra_min": 12.4,
+      "time_saved_pct": 31.0,
+      "aco_valid": true,
+      "dijkstra_valid": false,
+      "aco_reroutes": 1,
+      "aco_compute_ms": 68.77,
+      "dijkstra_compute_ms": 0.36,
+      "aco_hospital": "H4",
+      "dijkstra_hospital": "H3"
+    },
+    {
+      "scenario": "rush_hour",
+      "seed": 11,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "ICU",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [],
+      "aco_min": 10.06,
+      "dijkstra_min": 10.06,
+      "time_saved_pct": 0.0,
+      "aco_valid": true,
+      "dijkstra_valid": true,
+      "aco_reroutes": 3,
+      "aco_compute_ms": 15.76,
+      "dijkstra_compute_ms": 0.14,
+      "aco_hospital": "H1",
+      "dijkstra_hospital": "H1"
+    },
+    {
+      "scenario": "rush_hour",
+      "seed": 11,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "ICU",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [
+        "traffic_spike"
+      ],
+      "aco_min": 10.06,
+      "dijkstra_min": 10.06,
+      "time_saved_pct": 0.0,
+      "aco_valid": true,
+      "dijkstra_valid": true,
+      "aco_reroutes": 5,
+      "aco_compute_ms": 15.36,
+      "dijkstra_compute_ms": 0.14,
+      "aco_hospital": "H1",
+      "dijkstra_hospital": "H1"
+    },
+    {
+      "scenario": "rush_hour",
+      "seed": 22,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "ICU",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [],
+      "aco_min": 10.2,
+      "dijkstra_min": 12.09,
+      "time_saved_pct": 15.6,
+      "aco_valid": true,
+      "dijkstra_valid": true,
+      "aco_reroutes": 3,
+      "aco_compute_ms": 15.44,
+      "dijkstra_compute_ms": 0.14,
+      "aco_hospital": "H1",
+      "dijkstra_hospital": "H1"
+    },
+    {
+      "scenario": "rush_hour",
+      "seed": 22,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "ICU",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [
+        "traffic_spike"
+      ],
+      "aco_min": 10.2,
+      "dijkstra_min": 12.09,
+      "time_saved_pct": 15.6,
+      "aco_valid": true,
+      "dijkstra_valid": true,
+      "aco_reroutes": 4,
+      "aco_compute_ms": 15.81,
+      "dijkstra_compute_ms": 0.15,
+      "aco_hospital": "H1",
+      "dijkstra_hospital": "H1"
+    },
+    {
+      "scenario": "rush_hour",
+      "seed": 33,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "ICU",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [],
+      "aco_min": 10.2,
+      "dijkstra_min": 12.09,
+      "time_saved_pct": 15.6,
+      "aco_valid": true,
+      "dijkstra_valid": true,
+      "aco_reroutes": 3,
+      "aco_compute_ms": 15.47,
+      "dijkstra_compute_ms": 0.15,
+      "aco_hospital": "H1",
+      "dijkstra_hospital": "H1"
+    },
+    {
+      "scenario": "rush_hour",
+      "seed": 33,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "ICU",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [
+        "traffic_spike"
+      ],
+      "aco_min": 10.2,
+      "dijkstra_min": 12.09,
+      "time_saved_pct": 15.6,
+      "aco_valid": true,
+      "dijkstra_valid": true,
+      "aco_reroutes": 5,
+      "aco_compute_ms": 15.33,
+      "dijkstra_compute_ms": 0.14,
+      "aco_hospital": "H1",
+      "dijkstra_hospital": "H1"
+    },
+    {
+      "scenario": "rush_hour",
+      "seed": 42,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "ICU",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [],
+      "aco_min": 10.2,
+      "dijkstra_min": 12.09,
+      "time_saved_pct": 15.6,
+      "aco_valid": true,
+      "dijkstra_valid": true,
+      "aco_reroutes": 3,
+      "aco_compute_ms": 15.64,
+      "dijkstra_compute_ms": 0.14,
+      "aco_hospital": "H1",
+      "dijkstra_hospital": "H1"
+    },
+    {
+      "scenario": "rush_hour",
+      "seed": 42,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "ICU",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [],
+      "aco_min": 10.2,
+      "dijkstra_min": 12.09,
+      "time_saved_pct": 15.6,
+      "aco_valid": true,
+      "dijkstra_valid": true,
+      "aco_reroutes": 3,
+      "aco_compute_ms": 15.77,
+      "dijkstra_compute_ms": 0.15,
+      "aco_hospital": "H1",
+      "dijkstra_hospital": "H1"
+    },
+    {
+      "scenario": "rush_hour",
+      "seed": 99,
+      "random_obstacles": false,
+      "status": "arrived",
+      "triage": {
+        "specialty": "ICU",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [],
+      "aco_min": 10.2,
+      "dijkstra_min": 12.09,
+      "time_saved_pct": 15.6,
+      "aco_valid": true,
+      "dijkstra_valid": true,
+      "aco_reroutes": 3,
+      "aco_compute_ms": 30.31,
+      "dijkstra_compute_ms": 0.14,
+      "aco_hospital": "H1",
+      "dijkstra_hospital": "H1"
+    },
+    {
+      "scenario": "rush_hour",
+      "seed": 99,
+      "random_obstacles": true,
+      "status": "arrived",
+      "triage": {
+        "specialty": "ICU",
+        "priority": "CRITICAL"
+      },
+      "obstacles_fired": [
+        "traffic_spike"
+      ],
+      "aco_min": 10.2,
+      "dijkstra_min": 12.09,
+      "time_saved_pct": 15.6,
+      "aco_valid": true,
+      "dijkstra_valid": true,
+      "aco_reroutes": 4,
+      "aco_compute_ms": 13.45,
+      "dijkstra_compute_ms": 0.14,
+      "aco_hospital": "H1",
+      "dijkstra_hospital": "H1"
+    }
+  ],
+  "summary": {
+    "road_closure": {
+      "runs": 5,
+      "aco_arrived_valid": 5,
+      "dijkstra_arrived_valid": 0,
+      "aco_mean_min": 9.84,
+      "dijkstra_mean_min": null,
+      "mean_time_saved_pct": null,
+      "worst_time_saved_pct": null,
+      "best_time_saved_pct": null,
+      "aco_mean_compute_ms": 49.82,
+      "dijkstra_mean_compute_ms": 0.304
+    },
+    "road_closure + random obstacles": {
+      "runs": 5,
+      "aco_arrived_valid": 5,
+      "dijkstra_arrived_valid": 0,
+      "aco_mean_min": 12.48,
+      "dijkstra_mean_min": null,
+      "mean_time_saved_pct": null,
+      "worst_time_saved_pct": null,
+      "best_time_saved_pct": null,
+      "aco_mean_compute_ms": 49.88,
+      "dijkstra_mean_compute_ms": 0.204
+    },
+    "hospital_full": {
+      "runs": 5,
+      "aco_arrived_valid": 5,
+      "dijkstra_arrived_valid": 0,
+      "aco_mean_min": 9.43,
+      "dijkstra_mean_min": 12.4,
+      "mean_time_saved_pct": 23.9,
+      "worst_time_saved_pct": 16.9,
+      "best_time_saved_pct": 36.3,
+      "aco_mean_compute_ms": 74.25,
+      "dijkstra_mean_compute_ms": 0.36
+    },
+    "hospital_full + random obstacles": {
+      "runs": 5,
+      "aco_arrived_valid": 4,
+      "dijkstra_arrived_valid": 0,
+      "aco_mean_min": 14.1,
+      "dijkstra_mean_min": 12.4,
+      "mean_time_saved_pct": 6.8,
+      "worst_time_saved_pct": -45.8,
+      "best_time_saved_pct": 35.1,
+      "aco_mean_compute_ms": 69.77,
+      "dijkstra_mean_compute_ms": 0.366
+    },
+    "rush_hour": {
+      "runs": 5,
+      "aco_arrived_valid": 5,
+      "dijkstra_arrived_valid": 5,
+      "aco_mean_min": 10.17,
+      "dijkstra_mean_min": 11.68,
+      "mean_time_saved_pct": 12.5,
+      "worst_time_saved_pct": 0.0,
+      "best_time_saved_pct": 15.6,
+      "aco_mean_compute_ms": 18.52,
+      "dijkstra_mean_compute_ms": 0.142
+    },
+    "rush_hour + random obstacles": {
+      "runs": 5,
+      "aco_arrived_valid": 5,
+      "dijkstra_arrived_valid": 5,
+      "aco_mean_min": 10.17,
+      "dijkstra_mean_min": 11.68,
+      "mean_time_saved_pct": 12.5,
+      "worst_time_saved_pct": 0.0,
+      "best_time_saved_pct": 15.6,
+      "aco_mean_compute_ms": 15.14,
+      "dijkstra_mean_compute_ms": 0.144
+    }
+  }
+}

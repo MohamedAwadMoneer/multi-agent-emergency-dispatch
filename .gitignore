@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+
+docs/report/pass1.docx
+docs/report/pass1.pdf
+docs/report/probe.docx
+docs/report/probe.pdf
+
+# rendered video output (the stills and scripts are tracked, the encodes are not)
+docs/video3/out/
+docs/video3/verify/
+docs/video3/*.mp4
+docs/video3/*.mp4.part-*
+docs/video3/frames/
+docs/video3/frames.json
+docs/video3/live/*.mp4
+docs/video3/live/check/
+docs/video3/*.zip
