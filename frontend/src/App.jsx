@@ -7,29 +7,25 @@ import BDIInspector from './components/BDIInspector'
 import FipaLog from './components/FipaLog'
 import MetricsChart from './components/MetricsChart'
 
-const TABS = ['BDI & utility', 'FIPA log', 'Performance']
-
-const STATUS_CLASS = {
-  arrived: 'pill-ok',
-  stuck: 'pill-bad',
-  timeout: 'pill-bad',
-  running: 'pill-run',
-}
+const TABS = [
+  { id: 'bdi', label: 'BDI & Utility' },
+  { id: 'fipa', label: 'FIPA Log' },
+  { id: 'metrics', label: 'Metrics' },
+]
 
 export default function App() {
   const [state, setState] = useState(null)
   const [scenarios, setScenarios] = useState([])
-  const [tab, setTab] = useState(TABS[0])
+  const [tab, setTab] = useState('bdi')
   const [playing, setPlaying] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [showPheromone, setShowPheromone] = useState(false)
-  const [showGhost, setShowGhost] = useState(true)
   const [scenarioId, setScenarioId] = useState('road_closure')
+  const [routerType, setRouterType] = useState('aco')
   const [triage, setTriage] = useState(null)
-  // The emergency point: the one place the map click, the dropdown, the triage
-  // request and the dispatch all read from.
   const [originNode, setOriginNode] = useState(null)
+  const lastDispatchRef = useRef(null)
   const timer = useRef(null)
 
   const guard = useCallback(async (fn) => {
@@ -47,25 +43,42 @@ export default function App() {
     }
   }, [])
 
-  const loadScenario = useCallback((id) => {
+  const loadScenario = useCallback((id, router = routerType) => {
     setPlaying(false)
     setScenarioId(id)
     setTriage(null)
-    guard(() => api.scenario(id))
-  }, [guard])
+    lastDispatchRef.current = null
+    guard(() => api.scenario(id, router))
+  }, [guard, routerType])
+
+  const switchRouter = useCallback((nextRouter) => {
+    if (nextRouter === routerType) return
+    setPlaying(false)
+    setRouterType(nextRouter)
+    if (nextRouter !== 'aco') setShowPheromone(false)
+    if (lastDispatchRef.current) {
+      const payload = { ...lastDispatchRef.current, router_type: nextRouter }
+      lastDispatchRef.current = payload
+      guard(() => api.init(payload))
+    } else {
+      guard(() => api.scenario(scenarioId || 'road_closure', nextRouter))
+    }
+  }, [guard, routerType, scenarioId])
 
   const dispatchPatient = useCallback((payload) => {
     setPlaying(false)
     setScenarioId(null)
-    guard(() => api.init(payload))
-  }, [guard])
+    const full = { ...payload, router_type: routerType }
+    lastDispatchRef.current = full
+    guard(() => api.init(full))
+  }, [guard, routerType])
 
   const step = useCallback(() => guard(() => api.step()), [guard])
 
   useEffect(() => {
     api.scenarios().then((data) => setScenarios(data.scenarios)).catch(() => setScenarios([]))
-    loadScenario('road_closure')
-  }, [loadScenario])
+    guard(() => api.scenario('road_closure', 'aco'))
+  }, [guard])
 
   useEffect(() => {
     if (!playing) {
@@ -89,102 +102,90 @@ export default function App() {
     guard(() => api.roadEvent({ u: edge.u, v: edge.v, is_closed: !edge.is_closed }))
   }
 
+  // Derive clean UI status: step 0 shows Ready (not Running).
+  const uiStatus = (() => {
+    if (!state) return { key: 'ready', label: 'Connecting' }
+    if (state.status === 'arrived') return { key: 'ok', label: 'Arrived' }
+    if (state.status === 'stuck' || state.status === 'timeout') return { key: 'bad', label: 'Stuck' }
+    if (playing) return { key: 'run', label: 'Running' }
+    if ((state.step ?? 0) === 0) return { key: 'ready', label: 'Ready' }
+    return { key: 'paused', label: 'Paused' }
+  })()
+
   return (
-    <div className="min-h-screen bg-paper">
-      <header className="border-b border-hair bg-surface">
-        <div className="mx-auto flex max-w-[1840px] flex-wrap items-center justify-between gap-3 px-6 py-3">
-          <div>
-            <h1 className="text-[15px] font-semibold tracking-tight">
-              Multi-Agent Emergency Dispatch System
-            </h1>
-            <p className="label mt-0.5">
-              Agent-Based Systems · System architecture, utility agent, integration
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="label num hidden sm:block">
-              {state?.scenario_info?.name ?? 'custom'} · seed {state?.seed ?? '—'}
-            </span>
-            <span className={`pill ${STATUS_CLASS[state?.status] ?? ''}`}>
-              <span className="pill-dot" />
-              {state?.status ?? 'connecting'}
-            </span>
-          </div>
+    <div className="flex h-screen flex-col overflow-hidden bg-paper text-ink">
+      <ControlBar
+        state={state}
+        scenarios={scenarios}
+        scenarioId={scenarioId}
+        onScenario={(id) => loadScenario(id, routerType)}
+        routerType={routerType}
+        onRouterChange={switchRouter}
+        onStep={step}
+        onReset={() => {
+          if (lastDispatchRef.current) {
+            setPlaying(false)
+            guard(() => api.init(lastDispatchRef.current))
+          } else {
+            loadScenario(scenarioId || 'road_closure', routerType)
+          }
+        }}
+        playing={playing}
+        onTogglePlay={() => setPlaying((p) => !p)}
+        uiStatus={uiStatus}
+        busy={busy}
+      />
+
+      {error && (
+        <div className="mx-4 mt-2 shrink-0 rounded-md border px-3 py-1.5 text-[13px]"
+          style={{ background: '#FDECEA', borderColor: '#F2B8B5', color: '#B42318' }}>
+          {error} — is the FastAPI backend running on port 8000?
         </div>
-      </header>
+      )}
 
-      <main className="mx-auto max-w-[1840px] px-6 py-5">
-        {error && (
-          <div className="mb-4 rounded border border-hair bg-[#FBF1F0] px-3 py-2 text-[12px]"
-            style={{ color: '#A62B1F' }}>
-            {error} — is the FastAPI backend running on port 8000?
-          </div>
-        )}
+      <main className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden p-3 lg:grid-cols-[310px_minmax(0,1fr)_390px]">
+        {/* Left Column: Intake & Triage */}
+        <div className="min-h-0 overflow-y-auto">
+          <PatientForm
+            graph={state?.graph}
+            nodeId={originNode}
+            onNodeChange={setOriginNode}
+            busy={busy}
+            onSubmit={dispatchPatient}
+            triage={triage}
+            onTriage={setTriage}
+          />
+        </div>
 
-        {state?.alerts?.length > 0 && (
-          <div className="mb-4 rounded border border-hair bg-surface px-3 py-2 text-[12px]">
-            {state.alerts.slice(-2).map((alert, i) => (
-              <div key={i} className="flex gap-2">
-                <span className="label" style={{ color: '#B25E09' }}>{alert.type}</span>
-                <span className="text-muted">{alert.message}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)_380px]">
-          <div className="space-y-4">
-            <PatientForm
-              graph={state?.graph}
-              nodeId={originNode}
-              onNodeChange={setOriginNode}
-              busy={busy}
-              onSubmit={dispatchPatient}
-              triage={triage}
-              onTriage={setTriage}
-            />
-            <ControlBar
-              state={state}
-              scenarios={scenarios}
-              scenarioId={scenarioId}
-              onScenario={loadScenario}
-              onStep={step}
-              onReset={() => (scenarioId ? loadScenario(scenarioId) : loadScenario('road_closure'))}
-              playing={playing}
-              onTogglePlay={() => setPlaying((p) => !p)}
-              showPheromone={showPheromone}
-              onTogglePheromone={() => setShowPheromone((v) => !v)}
-              showGhost={showGhost}
-              onToggleGhost={() => setShowGhost((v) => !v)}
-              busy={busy}
-            />
-          </div>
-
+        {/* Center Column: Mansoura Map */}
+        <div className="flex min-h-0 flex-col overflow-hidden">
           <MansouraMap
             state={state}
             originNode={originNode}
             onSelectNode={setOriginNode}
+            routerType={routerType}
             showPheromone={showPheromone}
-            showGhost={showGhost}
+            onTogglePheromone={() => setShowPheromone((v) => !v)}
             onRoadClick={onRoadClick}
           />
-
-          <section className="panel flex flex-col">
-            <div className="flex gap-4 border-b border-hair px-4">
-              {TABS.map((label) => (
-                <button key={label} onClick={() => setTab(label)}
-                  className={`tab ${tab === label ? 'tab-active' : ''}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="max-h-[74vh] overflow-y-auto px-4 py-4">
-              {tab === TABS[0] && <BDIInspector state={state} triage={triage} />}
-              {tab === TABS[1] && <FipaLog messages={state?.fipa_log} />}
-              {tab === TABS[2] && <MetricsChart state={state} />}
-            </div>
-          </section>
         </div>
+
+        {/* Right Column: Tabs (BDI & Utility / FIPA Log / Metrics) */}
+        <section className="panel flex min-h-0 flex-col overflow-hidden">
+          <div className="flex shrink-0 gap-2 border-b border-hair px-3">
+            {TABS.map((item) => (
+              <button key={item.id} onClick={() => setTab(item.id)}
+                className={`tab ${tab === item.id ? 'tab-active' : ''}`}>
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            {tab === 'bdi' && <BDIInspector state={state} triage={triage} />}
+            {tab === 'fipa' && <FipaLog messages={state?.fipa_log} />}
+            {tab === 'metrics' && <MetricsChart state={state} />}
+          </div>
+        </section>
       </main>
     </div>
   )

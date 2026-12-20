@@ -5,17 +5,21 @@
 @tailwind utilities;
 
 :root {
-  --paper: #f6f4ef;
+  --paper: #f6f3ec;
   --surface: #ffffff;
   --hair: #e3ded4;
-  --ink: #1c1b19;
+  --ink: #1f1d1a;
   --muted: #6b675f;
   --primary: #0e5a57;
   --tint: #e8f1ef;
-  --critical: #a62b1f;
-  --high: #b25e09;
-  --medium: #3f6b8a;
-  --ok: #2f6b4f;
+  --critical: #b42318;
+  --critical-tint: #fdecea;
+  --high: #b5500b;
+  --high-tint: #fef0e2;
+  --medium: #8a6100;
+  --medium-tint: #fbf3d9;
+  --low: #2f7d4f;
+  --low-tint: #e6f4ea;
   --road: #d8d3c8;
   --road-muted: #a8a29a;
 }
@@ -23,38 +27,41 @@
 html, body, #root {
   height: 100%;
   margin: 0;
+  overflow: hidden;
   background: var(--paper);
   color: var(--ink);
   font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 
-/* One quiet shadow in the whole app, and it is barely there. */
 .panel {
   background: var(--surface);
   border: 1px solid var(--hair);
-  border-radius: 6px;
-  box-shadow: 0 1px 2px rgba(28, 27, 25, 0.04);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(31, 29, 26, 0.04);
 }
 
 .label {
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 1.35;
   color: var(--muted);
-  letter-spacing: 0.04em;
+  font-weight: 500;
 }
 
-.hairline { border-color: var(--hair); }
-
-.num { font-variant-numeric: tabular-nums; }
+.num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
 
 .field {
   width: 100%;
   background: var(--surface);
   border: 1px solid var(--hair);
-  border-radius: 4px;
-  padding: 7px 9px;
+  border-radius: 6px;
+  padding: 7px 10px;
   font-size: 13px;
   color: var(--ink);
   font-family: inherit;
@@ -62,33 +69,35 @@ html, body, #root {
 .field:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(14, 90, 87, 0.10);
+  box-shadow: 0 0 0 3px rgba(14, 90, 87, 0.12);
 }
 
 .btn {
-  border-radius: 4px;
-  padding: 7px 12px;
-  font-size: 12.5px;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
   border: 1px solid var(--hair);
   background: var(--surface);
   color: var(--ink);
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
-.btn:hover { background: #faf8f4; }
-.btn:disabled { opacity: 0.45; }
+.btn:hover:not(:disabled) { background: #faf8f4; border-color: #cfc8bc; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn-primary {
   background: var(--primary);
   border-color: var(--primary);
   color: #ffffff;
 }
-.btn-primary:hover { background: #0b4b48; }
+.btn-primary:hover:not(:disabled) { background: #0b4b48; border-color: #0b4b48; }
 
 .btn-ok {
-  background: var(--ok);
-  border-color: var(--ok);
+  background: var(--low);
+  border-color: var(--low);
   color: #ffffff;
 }
-.btn-ok:hover { background: #285a43; }
+.btn-ok:hover:not(:disabled) { background: #266740; border-color: #266740; }
 
 .pill {
   display: inline-flex;
@@ -97,18 +106,27 @@ html, body, #root {
   border: 1px solid var(--hair);
   border-radius: 999px;
   padding: 3px 10px;
-  font-size: 11.5px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
   background: var(--surface);
 }
-.pill-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); }
-.pill-ok .pill-dot { background: var(--ok); }
+.pill-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--muted); }
+.pill-ready { color: #3b4252; background: #f2f4f7; border-color: #d6dbe3; }
+.pill-ready .pill-dot { background: #3b4252; }
+.pill-run { color: var(--primary); background: var(--tint); border-color: #b7d7d3; }
 .pill-run .pill-dot { background: var(--primary); }
+.pill-paused { color: var(--medium); background: var(--medium-tint); border-color: #e9d79b; }
+.pill-paused .pill-dot { background: var(--medium); }
+.pill-ok { color: var(--low); background: var(--low-tint); border-color: #b7dfc4; }
+.pill-ok .pill-dot { background: var(--low); }
+.pill-bad { color: var(--critical); background: var(--critical-tint); border-color: #f2b8b5; }
 .pill-bad .pill-dot { background: var(--critical); }
 
 .tab {
-  padding: 6px 10px;
-  font-size: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
   border-bottom: 2px solid transparent;
   background: transparent;
@@ -121,32 +139,22 @@ html, body, #root {
 
 table.grid { width: 100%; border-collapse: collapse; }
 table.grid th {
-  font-weight: 500;
-  font-size: 11px;
+  font-weight: 600;
+  font-size: 12px;
   color: var(--muted);
   text-align: center;
   padding: 6px 4px;
   border-bottom: 1px solid var(--hair);
 }
 table.grid td {
-  font-size: 12px;
+  font-size: 12.5px;
   padding: 6px 4px;
   border-bottom: 1px solid var(--hair);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-table.grid tr.winner td {
-  background: var(--tint);
-  color: var(--primary);
-}
-table.grid tr.winner td:first-child { border-left: 2px solid var(--primary); }
 
-/* No pulse, no glow: a still ring is enough to find the ambulance. */
-
-/* Map nodes: the whole network is clickable, so the emergency point can be any
-   junction, not only the six named landmarks. */
 .node-pick { cursor: pointer; }
-.node-locked { cursor: not-allowed; }
 .node-pick .node-hit { fill: transparent; }
-.node-pick:hover .node-hit { fill: rgba(14, 90, 87, 0.07); }
+.node-pick:hover .node-hit { fill: rgba(14, 90, 87, 0.08); }
 .node-pick:hover .node-dot { fill: #0E5A57; }
