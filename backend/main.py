@@ -12,8 +12,10 @@ twice.
 
 from __future__ import annotations
 
+import json
+import os
 import threading
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,6 +28,10 @@ ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 ]
+
+BENCHMARK_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "benchmark_results.json"
+)
 
 app = FastAPI(
     title="Dynamic Emergency Ambulance & Hospital Routing MAS",
@@ -60,6 +66,8 @@ class InitRequest(BaseModel):
     # FIPA log can record who changed what and why.
     priority_override: Optional[Priority] = None
     override_reason: str = ""
+    router_type: str = "aco"
+    operator_confirmed: bool = False
 
 
 class TriageRequest(BaseModel):
@@ -122,6 +130,24 @@ def sim_triage(request: TriageRequest) -> Dict[str, Any]:
     return {"patient": patient.model_dump(), "triage": result.model_dump()}
 
 
+@app.get("/api/benchmarks")
+def get_benchmarks() -> Dict[str, Any]:
+    """The 30-seed 4-way ablation summary (methodology + per-scenario stats).
+
+    The per-run rows stay in ``benchmark_results.json``; only the summary is
+    served so the dashboard payload stays small.
+    """
+    if not os.path.isfile(BENCHMARK_PATH):
+        raise HTTPException(status_code=404, detail="benchmark_results.json not found")
+    with open(BENCHMARK_PATH, encoding="utf-8") as handle:
+        payload = json.load(handle)
+    return {
+        "methodology": payload.get("methodology", {}),
+        "summary": payload.get("summary", {}),
+        "paired_aco_vs_dynamic_dijkstra": payload.get("paired_aco_vs_dynamic_dijkstra", {}),
+    }
+
+
 @app.get("/api/scenarios")
 def get_scenarios() -> Dict[str, Any]:
     return {"scenarios": scenario_list()}
@@ -141,6 +167,8 @@ def sim_init(request: InitRequest) -> Dict[str, Any]:
             patient=request.patient,
             priority_override=request.priority_override.value if request.priority_override else None,
             override_reason=request.override_reason,
+            router_type=request.router_type,
+            operator_confirmed=request.operator_confirmed,
         )
         state = _engine.snapshot()
         return {
@@ -182,12 +210,12 @@ def sim_hospital_event(request: HospitalEventRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/sim/scenario/{scenario_id}")
-def sim_scenario(scenario_id: str) -> Dict[str, Any]:
+def sim_scenario(scenario_id: str, router_type: str = "aco") -> Dict[str, Any]:
     global _engine
     with _lock:
         try:
-            _engine = SimulationEngine(scenario_id=scenario_id)
-            return _engine.load_scenario(scenario_id)
+            _engine = SimulationEngine(scenario_id=scenario_id, router_type=router_type)
+            return _engine.load_scenario(scenario_id, router_type=router_type)
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -196,29 +224,3 @@ def sim_scenario(scenario_id: str) -> Dict[str, Any]:
 def sim_state() -> Dict[str, Any]:
     with _lock:
         return _engine.snapshot()
-
-
-# ------------------------------------------------------- static frontend
-# Single-origin deploy: the built Vite bundle is served at "/" by this same
-# app, so one URL carries both the UI and the API (no CORS, no second host).
-# The bundle comes from `npm run build` in frontend/ (the Dockerfile does it
-# in a node stage); FRONTEND_DIST overrides the default location.
-import os
-from pathlib import Path
-
-from fastapi.staticfiles import StaticFiles
-
-_DEFAULT_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
-_dist_dir = Path(os.environ.get("FRONTEND_DIST") or _DEFAULT_DIST).resolve()
-
-if (_dist_dir / "index.html").is_file():
-    # Mounted last, so every route above keeps priority over the static files.
-    app.mount("/", StaticFiles(directory=str(_dist_dir), html=True), name="frontend")
-else:
-    import logging
-
-    logging.getLogger(__name__).warning(
-        "frontend bundle not found at %s; serving API only "
-        "(run `npm run build` in frontend/ or set FRONTEND_DIST)",
-        _dist_dir,
-    )
