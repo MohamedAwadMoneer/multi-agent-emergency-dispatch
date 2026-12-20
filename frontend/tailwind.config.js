@@ -4,17 +4,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#F6F4EF',
+        paper: '#F6F3EC',
         surface: '#FFFFFF',
         hair: '#E3DED4',
-        ink: '#1C1B19',
+        ink: '#1F1D1A',
         muted: '#6B675F',
         primary: '#0E5A57',
         tint: '#E8F1EF',
-        critical: '#A62B1F',
-        high: '#B25E09',
-        medium: '#3F6B8A',
-        ok: '#2F6B4F',
+        critical: '#B42318',
+        high: '#B5500B',
+        medium: '#8A6100',
+        low: '#2F7D4F',
+        ok: '#2F7D4F',
       },
       fontFamily: {
         sans: ['"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
