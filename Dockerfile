@@ -26,6 +26,9 @@ RUN pip install --no-cache-dir --upgrade pip \
  && pip install --no-cache-dir -r backend/requirements.txt
 
 COPY --chown=user backend/ backend/
+# The dashboard's Metrics tab reads the 30-seed ablation summary through
+# /api/benchmarks, which resolves this file from the repository root.
+COPY --chown=user benchmark_results.json benchmark_results.json
 COPY --from=frontend --chown=user /build/dist frontend/dist
 
 USER user
