@@ -21,7 +21,7 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, field
-from typing import List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 import networkx as nx
 
@@ -81,13 +81,22 @@ def detour_exists(env: CityEnvironment, u: str, v: str, source: str,
 
 
 class SeededRandomObstacleGenerator:
-    """Draws the run's obstacles up front, then applies them step by step."""
+    """Draws the run's obstacles up front, then applies them step by step.
+
+    When ``emergency_node`` is supplied, the complete obstacle schedule
+    (exact edges, traffic spikes, and hospitals) is pre-generated at ``t = 0``
+    from ``(env, seed, emergency_node)`` alone — completely independent of any
+    router or ambulance position — so all ablation configurations face the
+    exact same obstacle stream at the exact same ticks.
+    """
 
     def __init__(self, env: CityEnvironment, seed: int,
                  step_range: Tuple[int, int] = DEFAULT_STEP_RANGE,
-                 max_events: int = 2) -> None:
+                 max_events: int = 2,
+                 emergency_node: Optional[str] = None) -> None:
         self.env = env
         self.seed = seed
+        self.emergency_node = emergency_node
         self.rng = random.Random(seed * 7919 + 13)
         low, high = step_range
         count = self.rng.randint(1, max_events)
@@ -95,6 +104,104 @@ class SeededRandomObstacleGenerator:
         # One kind per planned step, drawn now so the plan is deterministic.
         self.kinds: List[str] = [self._draw_kind() for _ in self.steps]
         self.fired: List[ObstacleEvent] = []
+        self.schedule: Dict[int, ObstacleEvent] = {}
+        if emergency_node is not None:
+            self._precompute_schedule(emergency_node)
+
+    def _free_flow_shortest(self, start: str, goal: str,
+                            closed: Set[Tuple[str, str]]) -> Tuple[List[str], float]:
+        def weight(u: str, v: str, _data: dict) -> float:
+            if (u, v) in closed or (v, u) in closed or self.env.is_closed(u, v):
+                return math.inf
+            return float(self.env.graph[u][v]["base_time"])
+
+        try:
+            path = nx.shortest_path(self.env.graph, start, goal, weight=weight)
+        except (nx.NetworkXNoPath, nx.NodeNotFound):
+            return [], math.inf
+        cost = sum(weight(u, v, {}) for u, v in zip(path, path[1:]))
+        if not math.isfinite(cost):
+            return [], math.inf
+        return path, cost
+
+    def _precompute_schedule(self, emergency_node: str) -> None:
+        """Build a router-independent obstacle schedule from the initial graph."""
+        station = self.env.station_node
+        planned_closed: Set[Tuple[str, str]] = set()
+        planned_empty: Set[str] = set()
+
+        # Rank hospitals by free-flow distance from emergency_node (deterministic).
+        ranked_hospitals: List[Tuple[float, str, List[str]]] = []
+        for h in sorted(self.env.hospitals.values(), key=lambda item: item.id):
+            path, cost = self._free_flow_shortest(emergency_node, h.node, planned_closed)
+            if path and math.isfinite(cost):
+                ranked_hospitals.append((cost, h.id, path))
+        ranked_hospitals.sort(key=lambda item: (item[0], item[1]))
+
+        leg1, _ = self._free_flow_shortest(station, emergency_node, planned_closed)
+        leg2 = ranked_hospitals[0][2] if ranked_hospitals else []
+        corridor_edges: List[Tuple[str, str]] = []
+        for edge in list(zip(leg1, leg1[1:])) + list(zip(leg2, leg2[1:])):
+            if edge not in corridor_edges and (edge[1], edge[0]) not in corridor_edges:
+                corridor_edges.append(edge)
+
+        for step, kind in zip(self.steps, self.kinds):
+            event: Optional[ObstacleEvent] = None
+
+            if kind == ROAD_CLOSED and corridor_edges:
+                candidates = list(corridor_edges[1:] or corridor_edges)
+                self.rng.shuffle(candidates)
+                for u, v in candidates:
+                    if (u, v) in planned_closed or (v, u) in planned_closed:
+                        continue
+                    trial_closed = planned_closed | {(u, v), (v, u)}
+                    # Guard: keep station -> emergency connected and >= 1 non-empty hospital reachable.
+                    p_em, c_em = self._free_flow_shortest(station, emergency_node, trial_closed)
+                    if not p_em or not math.isfinite(c_em):
+                        continue
+                    reachable_hosp = any(
+                        math.isfinite(self._free_flow_shortest(emergency_node, h.node, trial_closed)[1])
+                        for h in self.env.hospitals.values()
+                        if h.id not in planned_empty and h.available_beds > 0
+                    )
+                    if reachable_hosp:
+                        planned_closed.add((u, v))
+                        planned_closed.add((v, u))
+                        event = ObstacleEvent(
+                            step=step, kind=ROAD_CLOSED, edge=(u, v),
+                            reason="Seeded accident",
+                        )
+                        break
+
+            elif kind == HOSPITAL_FULL:
+                candidates_h = [
+                    hid for _c, hid, _p in ranked_hospitals
+                    if hid not in planned_empty and self.env.hospitals[hid].available_beds > 0
+                ]
+                # Keep at least 2 hospitals with beds so Contract Net always has alternatives.
+                if len(candidates_h) >= 3:
+                    chosen_h = candidates_h[0]
+                    planned_empty.add(chosen_h)
+                    event = ObstacleEvent(
+                        step=step, kind=HOSPITAL_FULL, hospital_id=chosen_h,
+                        reason="Seeded capacity loss",
+                    )
+
+            elif kind == TRAFFIC_SPIKE and corridor_edges:
+                chosen = corridor_edges[:4]
+                event = ObstacleEvent(
+                    step=step, kind=TRAFFIC_SPIKE, edges=chosen,
+                    level=SPIKE_LEVEL, reason="Seeded rush-hour spike",
+                )
+
+            if event is None and corridor_edges:
+                event = ObstacleEvent(
+                    step=step, kind=TRAFFIC_SPIKE, edges=corridor_edges[:4],
+                    level=SPIKE_LEVEL, reason="Seeded rush-hour spike",
+                )
+
+            if event is not None:
+                self.schedule[step] = event
 
     def _draw_kind(self) -> str:
         roll = self.rng.random()
@@ -106,6 +213,8 @@ class SeededRandomObstacleGenerator:
 
     @property
     def plan(self) -> List[dict]:
+        if self.schedule:
+            return [self.schedule[step].as_dict() for step in self.steps if step in self.schedule]
         return [{"step": step, "kind": kind} for step, kind in zip(self.steps, self.kinds)]
 
     # ------------------------------------------------------------------ fire
@@ -114,6 +223,12 @@ class SeededRandomObstacleGenerator:
                        selected_hospital: Optional[str],
                        source: Optional[str] = None) -> Optional[ObstacleEvent]:
         """Return the event to apply at this step, or None."""
+        if self.emergency_node is not None:
+            event = self.schedule.get(step)
+            if event is not None:
+                self.fired.append(event)
+            return event
+
         if step not in self.steps:
             return None
         index = self.steps.index(step)

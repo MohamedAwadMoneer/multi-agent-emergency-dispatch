@@ -21,18 +21,24 @@ What changed in v2
 
 from __future__ import annotations
 
-import math
 from typing import Any, Dict, List, Optional, Tuple
 
-from .aco import ACORouter
+from .aco import ACOResult, ACORouter
 from .agents import AmbulanceAgent, HospitalAgent, TrafficAgent
-from .baseline import BaselineRun, StaticDijkstraBaseline
+from .baseline import (
+    BaselineRun,
+    DynamicDijkstraBaseline,
+    DynamicDijkstraRouter,
+    StaticDijkstraBaseline,
+)
 from .environment import CityEnvironment
-from .fipa_acl import MessageBus
+from .fipa_acl import MessageBus, make_message
 from .models import (
     AMBULANCE_ID,
     EmergencyModel,
+    OPERATOR_ID,
     PatientInput,
+    Performative,
     Priority,
     Specialty,
     TRIAGE_AGENT_ID,
@@ -109,6 +115,34 @@ DEFAULT_PATIENT = {
     "unconscious": False,
 }
 
+ABLATION_CONFIGS: Tuple[Tuple[str, str], ...] = (
+    ("static_dijkstra_nearest", "Static Dijkstra + Nearest Hospital"),
+    ("dynamic_dijkstra_nearest", "Dynamic Dijkstra + Nearest Hospital"),
+    ("contract_net_dynamic_dijkstra", "Contract Net + Dynamic Dijkstra"),
+    ("contract_net_aco", "Contract Net + ACO"),
+)
+
+
+class _TimedACORouter(ACORouter):
+    """ACORouter subclass that tracks total compute time and call count."""
+
+    def __init__(self, environment: CityEnvironment, seed: int = 7) -> None:
+        super().__init__(environment, seed=seed)
+        self.total_compute_ms = 0.0
+        self.compute_calls = 0
+
+    @property
+    def avg_compute_ms(self) -> float:
+        if self.compute_calls <= 0:
+            return 0.0
+        return self.total_compute_ms / self.compute_calls
+
+    def find_route(self, start: str, goal: str) -> ACOResult:
+        result = super().find_route(start, goal)
+        self.total_compute_ms += result.elapsed_ms
+        self.compute_calls += 1
+        return result
+
 
 class SimulationEngine:
     """One simulation session: environment, agents, baseline and metrics."""
@@ -124,8 +158,11 @@ class SimulationEngine:
         patient: Optional[PatientInput] = None,
         priority_override: Optional[str] = None,
         override_reason: str = "",
+        router_type: str = "aco",
+        operator_confirmed: bool = False,
     ) -> None:
         self.seed = seed
+        self.router_type = router_type
         self.reset(
             scenario_id=scenario_id,
             emergency_node=emergency_node,
@@ -136,6 +173,8 @@ class SimulationEngine:
             patient=patient,
             priority_override=priority_override,
             override_reason=override_reason,
+            router_type=router_type,
+            operator_confirmed=operator_confirmed,
         )
 
     # ------------------------------------------------------------------ setup
@@ -150,9 +189,13 @@ class SimulationEngine:
         patient: Optional[PatientInput] = None,
         priority_override: Optional[str] = None,
         override_reason: str = "",
+        router_type: Optional[str] = None,
+        operator_confirmed: bool = False,
     ) -> None:
         if seed is not None:
             self.seed = int(seed)
+        if router_type is not None:
+            self.router_type = router_type
         scenario = SCENARIOS.get(scenario_id) if scenario_id else None
         self.scenario_id = scenario["id"] if scenario else None
         self.scenario_info = (
@@ -173,8 +216,12 @@ class SimulationEngine:
         # ---- the world
         self.env = CityEnvironment(seed=self.seed)
         self.bus = MessageBus()
-        self.router = ACORouter(self.env, seed=self.seed + 1)
+        if self.router_type == "dynamic_dijkstra":
+            self.router = DynamicDijkstraRouter(self.env)
+        else:
+            self.router = _TimedACORouter(self.env, seed=self.seed + 1)
         self.baseline = StaticDijkstraBaseline(self.env)
+        self.dynamic_baseline = DynamicDijkstraBaseline(self.env)
 
         self.traffic = TrafficAgent(self.bus, self.env, self.router)
         self.triage_agent = TriageAgent(self.bus)
@@ -234,16 +281,38 @@ class SimulationEngine:
             }
             for message in self.bus.deliver(AMBULANCE_ID):
                 self.ambulance.on_message(message)
+        elif operator_confirmed:
+            confirm_msg = make_message(
+                Performative.INFORM,
+                OPERATOR_ID,
+                AMBULANCE_ID,
+                {
+                    "event": "operator_confirmation",
+                    "priority": triage_result.priority.value,
+                    "reason": "operator confirmed triage",
+                },
+                self.conversation_id,
+                self.step_index,
+            )
+            self.bus.send(confirm_msg)
+            for message in self.bus.deliver(AMBULANCE_ID):
+                self.ambulance.on_message(message)
 
-        # ---- seeded obstacles (drawn up front so the plan is reproducible)
+        # ---- seeded obstacles (router-independent schedule pre-generated at t=0)
         self.obstacles: Optional[SeededRandomObstacleGenerator] = (
-            SeededRandomObstacleGenerator(self.env, self.seed)
+            SeededRandomObstacleGenerator(
+                self.env, self.seed, emergency_node=self.emergency.node
+            )
             if enable_random_obstacles else None
         )
         self.fired_obstacles: List[Dict[str, Any]] = []
 
         # ---- the static baseline plans once, right now, and never again
         self.baseline_run: BaselineRun = self.baseline.plan(
+            self.env.station_node, self.emergency.node,
+            hospital_id=self.ambulance.intentions.get("selected_hospital_id"),
+        )
+        self.dynamic_baseline_run: BaselineRun = self.dynamic_baseline.plan(
             self.env.station_node, self.emergency.node,
             hospital_id=self.ambulance.intentions.get("selected_hospital_id"),
         )
@@ -400,6 +469,7 @@ class SimulationEngine:
         self._fire_events(self.step_index)
         self.ambulance.step(self.step_index)
         self.baseline.step(self.baseline_run)
+        self.dynamic_baseline.step(self.dynamic_baseline_run)
         self.step_index += 1
 
         if self.ambulance.arrived:
@@ -424,9 +494,14 @@ class SimulationEngine:
 
     def _settle_baseline(self, max_ticks: int = 400) -> None:
         for _ in range(max_ticks):
-            if self.baseline_run.arrived or self.baseline_run.stuck:
+            static_done = self.baseline_run.arrived or self.baseline_run.stuck
+            dynamic_done = self.dynamic_baseline_run.arrived or self.dynamic_baseline_run.stuck
+            if static_done and dynamic_done:
                 return
-            self.baseline.step(self.baseline_run)
+            if not static_done:
+                self.baseline.step(self.baseline_run)
+            if not dynamic_done:
+                self.dynamic_baseline.step(self.dynamic_baseline_run)
 
     def run_to_end(self) -> Dict[str, Any]:
         """Step until arrival or timeout - used by the benchmark script."""
@@ -448,21 +523,33 @@ class SimulationEngine:
             saved = round((dij_min - aco_min) / dij_min * 100.0, 1)
         aco_hospital = self.ambulance.intentions.get("selected_hospital_id")
         dij_hospital = self.baseline_run.hospital_id
+        dyn_min = self.dynamic_baseline_run.elapsed_min if self.dynamic_baseline_run.arrived else None
+        dyn_hospital = self.dynamic_baseline_run.hospital_id
         return {
             "aco_total_min": round(aco_min, 2) if aco_min is not None else None,
             "dijkstra_total_min": round(dij_min, 2) if dij_min is not None else None,
+            "dynamic_dijkstra_total_min": round(dyn_min, 2) if dyn_min is not None else None,
             "aco_reroutes": self.ambulance.reroutes,
             "dijkstra_reroutes": self.baseline_run.reroutes,
+            "dynamic_dijkstra_reroutes": self.dynamic_baseline_run.reroutes,
             "time_saved_pct": saved,
             "aco_arrived": self.ambulance.arrived,
             "dijkstra_arrived": self.baseline_run.arrived,
+            "dynamic_dijkstra_arrived": self.dynamic_baseline_run.arrived,
             "aco_hospital": aco_hospital,
             "dijkstra_hospital": dij_hospital,
+            "dynamic_dijkstra_hospital": dyn_hospital,
             "aco_steps": self.ambulance.steps,
             "dijkstra_steps": self.baseline_run.steps,
+            "dynamic_dijkstra_steps": self.dynamic_baseline_run.steps,
             "dijkstra_stuck": self.baseline_run.stuck,
+            "dynamic_dijkstra_stuck": self.dynamic_baseline_run.stuck,
             "aco_compute_ms": round(self.router.last_compute_ms, 2),
+            "aco_avg_compute_ms": round(self.router.avg_compute_ms, 4),
+            "aco_compute_calls": self.router.compute_calls,
             "dijkstra_compute_ms": round(self.baseline.last_compute_ms, 2),
+            "dijkstra_avg_compute_ms": round(self.baseline_run.avg_compute_ms, 4),
+            "dynamic_dijkstra_avg_compute_ms": round(self.dynamic_baseline_run.avg_compute_ms, 4),
             # A "valid" arrival means the patient reached a hospital that still
             # had a bed.  The static baseline cannot know, so this is where the
             # capacity part of the utility function shows up in the numbers.
@@ -470,6 +557,8 @@ class SimulationEngine:
             "dijkstra_hospital_beds": self._beds(dij_hospital),
             "dijkstra_valid": bool(self.baseline_run.arrived
                                    and (self._beds(dij_hospital) or 0) > 0),
+            "dynamic_dijkstra_valid": bool(self.dynamic_baseline_run.arrived
+                                           and (self._beds(dyn_hospital) or 0) > 0),
             "aco_valid": bool(self.ambulance.arrived and (self._beds(aco_hospital) or 0) > 0),
         }
 
@@ -493,6 +582,7 @@ class SimulationEngine:
             "scenario_id": self.scenario_id,
             "scenario_info": self.scenario_info,
             "seed": self.seed,
+            "router_type": self.router_type,
             "conversation_id": self.conversation_id,
             "graph": self.env.snapshot(),
             "patient": self.patient.model_dump(),
@@ -531,10 +621,10 @@ class SimulationEngine:
         }
 
     # --------------------------------------------------------------- scenario
-    def load_scenario(self, scenario_id: str) -> Dict[str, Any]:
+    def load_scenario(self, scenario_id: str, router_type: Optional[str] = None) -> Dict[str, Any]:
         if scenario_id not in SCENARIOS:
             raise ValueError(f"unknown scenario {scenario_id!r}")
-        self.reset(scenario_id=scenario_id)
+        self.reset(scenario_id=scenario_id, router_type=router_type)
         return {"scenario_info": self.scenario_info, "initial_state": self.snapshot()}
 
 
@@ -542,3 +632,184 @@ def scenario_list() -> List[Dict[str, str]]:
     return [{"id": s["id"], "name": s["name"], "description": s["description"],
              "patient": dict(s["patient"])}
             for s in SCENARIOS.values()]
+
+
+# --------------------------------------------------------------------------
+# 4-way Ablation Study runner
+# --------------------------------------------------------------------------
+def _run_nearest_baseline_ablation(
+    config_id: str,
+    scenario_id: str,
+    seed: int,
+    enable_random_obstacles: bool = False,
+) -> Dict[str, Any]:
+    """Run (A) Static Dijkstra or (B) Dynamic Dijkstra with Nearest Hospital.
+
+    Executes the exact same scenario events and seeded random obstacles against
+    the baseline's own active route and nearest hospital, with no Contract Net.
+    """
+    scenario = SCENARIOS[scenario_id]
+    patient_cfg = scenario["patient"]
+    emergency_node = patient_cfg["node_id"]
+
+    env = CityEnvironment(seed=seed)
+    dynamic = config_id == "dynamic_dijkstra_nearest"
+    runner = DynamicDijkstraBaseline(env) if dynamic else StaticDijkstraBaseline(env)
+    run: BaselineRun = runner.plan(env.station_node, emergency_node, hospital_id=None)
+
+    events: List[Dict[str, Any]] = list(scenario["events"])
+    obstacles = (
+        SeededRandomObstacleGenerator(env, seed, emergency_node=emergency_node)
+        if enable_random_obstacles else None
+    )
+    fired_obstacles: List[str] = []
+
+    def _remaining_route() -> List[str]:
+        if not run.route:
+            return []
+        return run.route[run.position:]
+
+    def _current_target() -> str:
+        if run.phase == "to_emergency":
+            return emergency_node
+        return run.hospital_node or emergency_node
+
+    def _close_route_edge() -> None:
+        rem = _remaining_route()
+        if len(rem) < 2:
+            return
+        source = run.current_node or rem[0]
+        target = _current_target()
+        candidates = list(zip(rem, rem[1:]))
+        ordered = candidates[1:] + candidates[:1]
+        for u, v in ordered:
+            if env.is_closed(u, v):
+                continue
+            if detour_exists(env, u, v, source, target):
+                env.close_road(u, v)
+                return
+        for u, v in candidates:
+            if env.has_edge(u, v) and not env.is_closed(u, v):
+                env.set_traffic(u, v, RUSH_HOUR_LEVEL)
+
+    def _spike_route(level: float) -> None:
+        rem = _remaining_route()
+        for u, v in zip(rem, rem[1:]):
+            if env.has_edge(u, v) and not env.is_closed(u, v):
+                env.set_traffic(u, v, level)
+
+    for step in range(MAX_STEPS):
+        if run.arrived or run.stuck:
+            break
+
+        # 1. Scripted scenario events (identical timing & rules to SimulationEngine).
+        for event in [e for e in events if e["step"] == step]:
+            kind = event["type"]
+            if kind == "close_route_edge":
+                _close_route_edge()
+            elif kind == "hospital_full":
+                if run.hospital_id and run.hospital_id in env.hospitals:
+                    env.update_hospital_beds(run.hospital_id, 0)
+            elif kind == "traffic_spike":
+                _spike_route(float(event.get("level", RUSH_HOUR_LEVEL)))
+        events = [e for e in events if e["step"] != step]
+
+        # 2. Seeded random obstacles (same generator & seed).
+        if obstacles is not None:
+            obs = obstacles.event_for_step(
+                step,
+                route=_remaining_route(),
+                target=_current_target(),
+                selected_hospital=run.hospital_id,
+                source=run.current_node or env.station_node,
+            )
+            if obs is not None:
+                if obs.kind == ROAD_CLOSED and obs.edge:
+                    env.close_road(obs.edge[0], obs.edge[1])
+                elif obs.kind == TRAFFIC_SPIKE:
+                    for u, v in obs.edges:
+                        env.set_traffic(u, v, float(obs.level or RUSH_HOUR_LEVEL))
+                elif obs.kind == HOSPITAL_FULL and obs.hospital_id:
+                    if obs.hospital_id in env.hospitals:
+                        env.update_hospital_beds(obs.hospital_id, 0)
+                fired_obstacles.append(obs.kind)
+
+        # 3. Advance the baseline one node.
+        runner.step(run)
+
+    beds = env.hospitals[run.hospital_id].available_beds if run.hospital_id in env.hospitals else 0
+    valid = bool(run.arrived and beds > 0)
+    status = "arrived" if run.arrived else ("stuck" if run.stuck else "timeout")
+    return {
+        "config": config_id,
+        "scenario": scenario_id,
+        "seed": seed,
+        "random_obstacles": enable_random_obstacles,
+        "status": status,
+        "arrived": run.arrived,
+        "stuck": run.stuck,
+        "valid": valid,
+        "total_min": round(run.elapsed_min, 2) if run.arrived else None,
+        "reroutes": run.reroutes,
+        "steps": run.steps,
+        "hospital_id": run.hospital_id,
+        "hospital_beds": beds,
+        "avg_compute_ms": round(run.avg_compute_ms, 4),
+        "compute_calls": run.compute_calls,
+        "total_compute_ms": round(run.total_compute_ms, 4),
+        "obstacles_fired": fired_obstacles,
+    }
+
+
+def run_ablation_config(
+    config_id: str,
+    scenario_id: str,
+    seed: int,
+    enable_random_obstacles: bool = False,
+) -> Dict[str, Any]:
+    """Run one of the four ablation configurations on ``(scenario_id, seed)``.
+
+    Configurations:
+      - ``static_dijkstra_nearest``        (A)
+      - ``dynamic_dijkstra_nearest``       (B)
+      - ``contract_net_dynamic_dijkstra``  (C)
+      - ``contract_net_aco``               (D)
+    """
+    if config_id in ("static_dijkstra_nearest", "dynamic_dijkstra_nearest"):
+        return _run_nearest_baseline_ablation(
+            config_id, scenario_id, seed, enable_random_obstacles=enable_random_obstacles
+        )
+    if config_id == "contract_net_dynamic_dijkstra":
+        router_type = "dynamic_dijkstra"
+    elif config_id == "contract_net_aco":
+        router_type = "aco"
+    else:
+        raise ValueError(f"unknown ablation config: {config_id!r}")
+
+    engine = SimulationEngine(
+        scenario_id=scenario_id,
+        seed=seed,
+        enable_random_obstacles=enable_random_obstacles,
+        router_type=router_type,
+    )
+    engine.run_to_end()
+    metrics = engine.metrics()
+    return {
+        "config": config_id,
+        "scenario": scenario_id,
+        "seed": seed,
+        "random_obstacles": enable_random_obstacles,
+        "status": engine.status,
+        "arrived": metrics["aco_arrived"],
+        "stuck": engine.ambulance.stuck,
+        "valid": metrics["aco_valid"],
+        "total_min": metrics["aco_total_min"],
+        "reroutes": metrics["aco_reroutes"],
+        "steps": metrics["aco_steps"],
+        "hospital_id": metrics["aco_hospital"],
+        "hospital_beds": metrics["aco_hospital_beds"],
+        "avg_compute_ms": metrics["aco_avg_compute_ms"],
+        "compute_calls": metrics["aco_compute_calls"],
+        "total_compute_ms": round(engine.router.total_compute_ms, 4),
+        "obstacles_fired": [event["kind"] for event in engine.fired_obstacles],
+    }

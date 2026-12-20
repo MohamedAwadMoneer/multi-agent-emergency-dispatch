@@ -27,7 +27,6 @@ from .fipa_acl import MessageBus, make_message
 from .models import (
     AMBULANCE_ID,
     HOSPITAL_BROADCAST,
-    TRIAGE_AGENT_ID,
     EmergencyModel,
     FIPAMessage,
     Performative,
@@ -346,6 +345,7 @@ class AmbulanceAgent(BaseAgent):
     def dispatch(self, emergency: EmergencyModel, step: int, conversation_id: str) -> None:
         self.emergency = emergency
         self.conversation_id = conversation_id
+        self._unreachable_hospitals: set[str] = set()
         self.beliefs["emergency_info"] = emergency.model_dump()
         if emergency.triage is not None:
             self.beliefs["triage"] = {
@@ -360,20 +360,41 @@ class AmbulanceAgent(BaseAgent):
         self._run_cnp(step)
         self._route_to(emergency.node, step, reason="dispatch")
 
+    @property
+    def _router_label(self) -> str:
+        """Human-readable name of the active routing algorithm."""
+        if getattr(self.router, "name", None):
+            return str(self.router.name)
+        cls_name = type(self.router).__name__
+        if "Dijkstra" in cls_name:
+            return "Dynamic Dijkstra"
+        return "ACO"
+
     # ------------------------------------------------------------ contract net
-    def _run_cnp(self, step: int, exclude: Iterable[str] = ()) -> None:
+    def _run_cnp(
+        self,
+        step: int,
+        exclude: Iterable[str] = (),
+        origin: Optional[str] = None,
+        cnp_round: int = 1,
+        cnp_reason: str = "initial_dispatch",
+    ) -> None:
         """Call for proposals, collect bids, score them, award the contract."""
-        exclude = set(exclude)
+        exclude_set = set(exclude)
         cfp = make_message(
             Performative.QUERY, self.agent_id, HOSPITAL_BROADCAST,
             {
                 "cfp": True,
+                "round": cnp_round,
+                "reason": cnp_reason,
                 "emergency_node": self.emergency.node,
+                "origin_node": origin or self.emergency.node,
                 "specialty": self.emergency.specialty.value
                 if isinstance(self.emergency.specialty, Specialty) else self.emergency.specialty,
                 "priority": self.emergency.priority.value
                 if isinstance(self.emergency.priority, Priority) else self.emergency.priority,
                 "age": self.emergency.age,
+                "excluded_hospitals": sorted(exclude_set),
             },
             self.conversation_id, step,
         )
@@ -382,23 +403,30 @@ class AmbulanceAgent(BaseAgent):
         self.beliefs["hospital_proposals"] = []
 
         for agent in self.hospital_agents:
-            if agent.hospital.id in exclude:
+            if agent.hospital.id in exclude_set:
+                # Drain the broadcast CFP from excluded hospitals without bidding.
+                self.bus.deliver(agent.agent_id)
                 continue
             for message in self.bus.deliver(agent.agent_id):
                 agent.on_message(message)
         for message in self.bus.deliver(self.agent_id):
             self.on_message(message)
 
-        self._score_and_award(step)
+        self._score_and_award(step, origin=origin, cnp_round=cnp_round)
 
-    def _score_and_award(self, step: int) -> None:
-        specialty = self.emergency.specialty
+    def _score_and_award(
+        self,
+        step: int,
+        origin: Optional[str] = None,
+        cnp_round: int = 1,
+    ) -> None:
         priority = self.emergency.priority.value if isinstance(self.emergency.priority, Priority) else self.emergency.priority
+        route_origin = origin or self.emergency.node
         rows: List[Dict[str, Any]] = []
         best: Optional[Dict[str, Any]] = None
 
         for proposal in self.proposals:
-            route = self.router.find_route(self.emergency.node, proposal["hospital_node"])
+            route = self.router.find_route(route_origin, proposal["hospital_node"])
             if not route.path or not math.isfinite(route.cost):
                 continue
             avg_traffic = self.env.avg_traffic(route.path)
@@ -443,8 +471,10 @@ class AmbulanceAgent(BaseAgent):
 
         if best is None:
             self.intentions["selected_hospital_id"] = None
+            self.intentions["selected_hospital_node"] = None
+            self.intentions["reserved_bed_confirmed"] = False
             self.status = "no_hospital"
-            self._alert(step, "no_proposal", "No hospital offered a bed")
+            self._alert(step, "no_proposal", "No reachable hospital offered a bed")
             return
 
         self.intentions["selected_hospital_id"] = best["hospital_id"]
@@ -454,6 +484,7 @@ class AmbulanceAgent(BaseAgent):
             Performative.AGREE, self.agent_id, f"Hospital_{best['hospital_id']}",
             {
                 "action": "reserve_bed",
+                "round": cnp_round,
                 "eta_min": best["eta_min"],
                 "utility_score": best["utility"],
             },
@@ -468,9 +499,49 @@ class AmbulanceAgent(BaseAgent):
     def _route_to(self, target: str, step: int, reason: str = "route") -> None:
         result = self.router.find_route(self.current_node, target)
         if not result.path or not math.isfinite(result.cost):
-            # No way through: stop here rather than retrying the same plan every
-            # tick.  The dashboard shows the ambulance as stuck, which is the
-            # honest outcome, and the benchmark records it.
+            # If a road closure isolated the currently assigned hospital, run a
+            # Round 2 Contract Net CFP across remaining reachable hospitals
+            # before declaring the ambulance stuck.
+            assigned_id = self.intentions.get("selected_hospital_id")
+            assigned_node = self.intentions.get("selected_hospital_node")
+            if (
+                self.phase == "to_hospital"
+                and assigned_id
+                and target == assigned_node
+                and assigned_id not in getattr(self, "_unreachable_hospitals", set())
+            ):
+                if not hasattr(self, "_unreachable_hospitals"):
+                    self._unreachable_hospitals = set()
+                self._unreachable_hospitals.add(assigned_id)
+                self.intentions["reserved_bed_confirmed"] = False
+                self._alert(
+                    step,
+                    "hospital_unreachable",
+                    f"{assigned_id} is unreachable due to road closure, "
+                    f"re-opening Contract Net (Round 2)",
+                )
+                self._run_cnp(
+                    step,
+                    exclude=self._unreachable_hospitals,
+                    origin=self.current_node,
+                    cnp_round=2,
+                    cnp_reason="hospital_unreachable",
+                )
+                new_node = self.intentions.get("selected_hospital_node")
+                if new_node and new_node != target:
+                    retry = self.router.find_route(self.current_node, new_node)
+                    if retry.path and math.isfinite(retry.cost):
+                        if self.active_route:
+                            self.old_route = list(self.active_route)
+                        self.active_route = list(retry.path)
+                        self.intentions["active_route"] = list(self.active_route)
+                        self.route_changed = True
+                        self.status = "to_hospital"
+                        self._last_route_reason = "reroute_unreachable_hospital"
+                        return
+
+            # No way through to any hospital (or to the emergency scene): stop
+            # here honestly and mark stuck.
             self.status = "stuck"
             self.stuck = True
             self.active_route = [self.current_node]
@@ -542,9 +613,10 @@ class AmbulanceAgent(BaseAgent):
             if self._edge_on_active_route(edge):
                 self.reroutes += 1
                 self._route_to(self.target_node, step, reason="reroute_closure")
-                self._alert(step, "reroute",
-                            f"Road {edge[0]}-{edge[1]} closed ({content.get('reason', 'incident')}), "
-                            f"re-routed with ACO", edge=list(edge))
+                if not self.stuck:
+                    self._alert(step, "reroute",
+                                f"Road {edge[0]}-{edge[1]} closed ({content.get('reason', 'incident')}), "
+                                f"re-routed with {self._router_label}", edge=list(edge))
 
         elif event == "traffic_update":
             edge = tuple(content.get("edge", []))
@@ -552,9 +624,10 @@ class AmbulanceAgent(BaseAgent):
             if self._edge_on_active_route(edge):
                 self.reroutes += 1
                 self._route_to(self.target_node, step, reason="reroute_traffic")
-                self._alert(step, "reroute",
-                            f"Traffic x{content.get('traffic_level')} on {edge[0]}-{edge[1]}, "
-                            f"re-routed with ACO", edge=list(edge))
+                if not self.stuck:
+                    self._alert(step, "reroute",
+                                f"Traffic x{content.get('traffic_level')} on {edge[0]}-{edge[1]}, "
+                                f"re-routed with {self._router_label}", edge=list(edge))
 
         elif event == "capacity_full":
             hospital_id = content.get("hospital_id")
@@ -562,8 +635,13 @@ class AmbulanceAgent(BaseAgent):
                 self.intentions["reserved_bed_confirmed"] = False
                 self._alert(step, "capacity_full",
                             f"{hospital_id} is full, re-opening the contract net")
-                self._run_cnp(step, exclude={hospital_id})
-                if self.intentions.get("selected_hospital_node"):
+                excluded = set(getattr(self, "_unreachable_hospitals", set())) | {hospital_id}
+                origin = self.current_node if self.phase == "to_hospital" else self.emergency.node
+                self._run_cnp(step, exclude=excluded, origin=origin,
+                              cnp_round=2, cnp_reason="capacity_full")
+                # Only re-route to the new hospital once the patient is on board;
+                # before pickup the ambulance must continue to the emergency scene.
+                if self.phase == "to_hospital" and self.intentions.get("selected_hospital_node"):
                     self._route_to(self.intentions["selected_hospital_node"], step,
                                    reason="reroute_hospital_switch")
                 self.reroutes += 1
@@ -603,8 +681,10 @@ class AmbulanceAgent(BaseAgent):
         if self.env.is_closed(self.current_node, nxt):
             self.reroutes += 1
             self._route_to(target, step, reason="blocked_ahead")
-            self._alert(step, "reroute",
-                        f"Next road {self.current_node}-{nxt} is closed, ACO re-routed")
+            if not self.stuck:
+                self._alert(step, "reroute",
+                            f"Next road {self.current_node}-{nxt} is closed, "
+                            f"re-routed with {self._router_label}")
             if len(self.active_route) < 2:
                 return
             nxt = self.active_route[1]
