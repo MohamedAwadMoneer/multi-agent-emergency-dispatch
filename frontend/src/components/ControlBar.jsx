@@ -1,64 +1,112 @@
-const STATUS_CLASS = {
-  arrived: 'pill-ok',
-  stuck: 'pill-bad',
-  timeout: 'pill-bad',
-  running: 'pill-run',
+const STATUS_PILL = {
+  ready: 'pill-ready',
+  run: 'pill-run',
+  paused: 'pill-paused',
+  ok: 'pill-ok',
+  bad: 'pill-bad',
 }
 
 export default function ControlBar({
-  state, scenarios, scenarioId, onScenario, onStep, onReset,
-  playing, onTogglePlay, busy, showPheromone, onTogglePheromone,
-  showGhost, onToggleGhost,
+  state,
+  scenarios,
+  scenarioId,
+  onScenario,
+  routerType,
+  onRouterChange,
+  onStep,
+  onReset,
+  playing,
+  onTogglePlay,
+  uiStatus,
+  busy,
 }) {
-  const obstacles = state?.obstacles
+  const isDone = state?.status === 'arrived' || state?.status === 'stuck' || state?.status === 'timeout'
+
   return (
-    <section className="panel">
-      <div className="border-b border-hair px-4 py-3">
+    <header className="shrink-0 border-b border-hair bg-surface px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Title */}
+        <div className="flex items-center gap-3">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md text-[12px] font-bold text-white"
+            style={{ background: '#0E5A57' }}>
+            MAS
+          </div>
+          <div>
+            <h1 className="text-[14px] font-semibold leading-tight text-ink">
+              Emergency Dispatch Control Room
+            </h1>
+            <p className="label">Mansoura District · Multi-Agent Routing</p>
+          </div>
+        </div>
+
+        {/* Scenario selector */}
         <div className="flex items-center gap-2">
-          <button className="btn btn-primary" onClick={onTogglePlay} disabled={busy}>
+          <label htmlFor="scenario-select" className="label hidden sm:inline">Scenario</label>
+          <select
+            id="scenario-select"
+            className="field !w-auto !py-1.5 text-[13px]"
+            value={scenarioId ?? ''}
+            disabled={busy}
+            onChange={(e) => e.target.value && onScenario(e.target.value)}
+          >
+            {!scenarioId && <option value="">Custom Dispatch</option>}
+            {scenarios.map((s) => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Segmented Router Toggle: [ Dijkstra | ACO ] */}
+        <div className="flex items-center gap-1 rounded-md border border-hair bg-paper p-0.5"
+          role="group" aria-label="Routing algorithm">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onRouterChange('dynamic_dijkstra')}
+            className={`rounded px-2.5 py-1 text-[12.5px] font-medium transition-colors ${
+              routerType === 'dynamic_dijkstra'
+                ? 'bg-primary text-white shadow-sm'
+                : 'text-muted hover:text-ink'
+            }`}
+          >
+            Dijkstra
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onRouterChange('aco')}
+            className={`rounded px-2.5 py-1 text-[12.5px] font-medium transition-colors ${
+              routerType === 'aco'
+                ? 'bg-primary text-white shadow-sm'
+                : 'text-muted hover:text-ink'
+            }`}
+          >
+            ACO
+          </button>
+        </div>
+
+        {/* Playback Controls + Status Pill */}
+        <div className="flex items-center gap-2">
+          <button className="btn btn-primary" onClick={onTogglePlay} disabled={busy || isDone}>
             {playing ? 'Pause' : 'Run'}
           </button>
-          <button className="btn" onClick={onStep} disabled={busy}>Step</button>
-          <button className="btn" onClick={onReset} disabled={busy}>Reset</button>
-        </div>
-        <div className="mt-2.5 flex items-center justify-between">
-          <span className={`pill ${STATUS_CLASS[state?.status] ?? ''}`}>
-            <span className="pill-dot" />
-            {state?.status ?? 'idle'}
-          </span>
-          <span className="label num">
+          <button className="btn" onClick={onStep} disabled={busy || isDone}>
+            Step
+          </button>
+          <button className="btn" onClick={onReset} disabled={busy}>
+            Reset
+          </button>
+
+          <span className="label num hidden md:inline px-1" dir="ltr">
             step {state?.step ?? 0} · {state?.elapsed_min ?? 0} min
           </span>
+
+          <span className={`pill ${STATUS_PILL[uiStatus?.key] ?? 'pill-ready'}`}>
+            <span className="pill-dot" />
+            {uiStatus?.label ?? 'Ready'}
+          </span>
         </div>
       </div>
-
-      <div className="flex flex-wrap gap-1.5 px-4 py-3">
-        {scenarios.map((scenario) => (
-          <button key={scenario.id} onClick={() => onScenario(scenario.id)} disabled={busy}
-            title={scenario.description}
-            className={`rounded border px-2.5 py-1 text-[11.5px] ${
-              scenarioId === scenario.id
-                ? 'border-primary bg-tint text-primary'
-                : 'border-hair bg-surface text-muted hover:text-ink'}`}>
-            {scenario.name.replace('Scenario ', 'S')}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-hair px-4 py-2.5 text-[11.5px] text-muted">
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={showPheromone} onChange={onTogglePheromone} />
-          pheromone
-        </label>
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={showGhost} onChange={onToggleGhost} />
-          old route
-        </label>
-        <span className="num">seed {state?.seed ?? '—'}</span>
-        <span className="num">
-          obstacles {obstacles?.enabled ? `${obstacles.fired.length}/${obstacles.plan.length}` : 'off'}
-        </span>
-      </div>
-    </section>
+    </header>
   )
 }
