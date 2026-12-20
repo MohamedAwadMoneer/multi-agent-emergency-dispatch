@@ -224,3 +224,28 @@ def sim_scenario(scenario_id: str, router_type: str = "aco") -> Dict[str, Any]:
 def sim_state() -> Dict[str, Any]:
     with _lock:
         return _engine.snapshot()
+
+
+# ------------------------------------------------------- static frontend
+# Single-origin deploy: the built Vite bundle is served at "/" by this same
+# app, so one URL carries both the UI and the API (no CORS, no second host).
+# The bundle comes from `npm run build` in frontend/ (the Dockerfile does it
+# in a node stage); FRONTEND_DIST overrides the default location.
+from pathlib import Path
+
+from fastapi.staticfiles import StaticFiles
+
+_DEFAULT_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+_dist_dir = Path(os.environ.get("FRONTEND_DIST") or _DEFAULT_DIST).resolve()
+
+if (_dist_dir / "index.html").is_file():
+    # Mounted last, so every route above keeps priority over the static files.
+    app.mount("/", StaticFiles(directory=str(_dist_dir), html=True), name="frontend")
+else:
+    import logging
+
+    logging.getLogger(__name__).warning(
+        "frontend bundle not found at %s; serving API only "
+        "(run `npm run build` in frontend/ or set FRONTEND_DIST)",
+        _dist_dir,
+    )
