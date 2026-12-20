@@ -9,15 +9,14 @@ from fastapi.testclient import TestClient
 
 import main
 from core.aco import ACORouter
-from core.agents import AmbulanceAgent, HospitalAgent, TrafficAgent
-from core.baseline import StaticDijkstraBaseline
+from core.agents import AmbulanceAgent, HospitalAgent
 from core.environment import CityEnvironment
 from core.fipa_acl import MessageBus
 from core.models import (AMBULANCE_ID, FIPA_FIELDS, EmergencyModel, PatientInput,
-                         Performative, Priority, Specialty, TRIAGE_AGENT_ID)
+                         Performative, Priority, TRIAGE_AGENT_ID)
 from core.obstacles import SeededRandomObstacleGenerator
 from core.simulation import SCENARIOS, SimulationEngine
-from core.triage import TriageAgent, triage_patient
+from core.triage import triage_patient
 
 
 @pytest.fixture()
