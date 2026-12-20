@@ -21,7 +21,9 @@ export const api = {
   step: () => request('/api/sim/step', { method: 'POST' }),
   roadEvent: (payload) => request('/api/sim/event/road', { method: 'POST', body: JSON.stringify(payload) }),
   hospitalEvent: (payload) => request('/api/sim/event/hospital', { method: 'POST', body: JSON.stringify(payload) }),
-  scenario: (id) => request(`/api/sim/scenario/${id}`, { method: 'POST' }),
+  scenario: (id, routerType = 'aco') =>
+    request(`/api/sim/scenario/${id}?router_type=${encodeURIComponent(routerType)}`, { method: 'POST' }),
   state: () => request('/api/sim/state'),
   scenarios: () => request('/api/scenarios'),
+  benchmarks: () => request('/api/benchmarks'),
 }
